@@ -145,6 +145,16 @@
     tr.hidden { display: none; }
     .note { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
 
+    .records { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .records h3 { margin-bottom: 6px; }
+    .records .stats { margin-top: 18px; margin-bottom: 8px; }
+    .proj-panel .records p.note { color: var(--muted); }
+    .rate { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    .rate .bar { width: 60px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+    .rate .bar span { display: block; height: 100%; background: var(--accent); }
+    .status { font-size: 0.78rem; border-radius: 6px; padding: 1px 7px; border: 1px solid var(--line); color: var(--muted); }
+    .status.ongoing { border-color: var(--accent); color: var(--accent); }
+
     .links-intro { color: var(--muted); margin-bottom: 20px; }
     .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
     .link-card { position: relative; display: flex; flex-direction: column; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
@@ -296,6 +306,30 @@
         <!-- EDIT: describe the project in your own words -->
         <p>Raising and caring for button quail: what I've learned about their habitat, feeding and day-to-day behavior.</p>
 
+        <div class="records" id="quail-records">
+          <h3>Hatch &amp; Lifetime Records</h3>
+          <p class="note" id="quail-updated">Loading records…</p>
+
+          <div class="stats" id="quail-stats"></div>
+
+          <h3 class="sub">Hatching batches</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Batch</th><th>Species</th><th>Hatched on</th><th class="num">Eggs</th><th class="num">Hatched</th><th class="num">Hatch rate</th><th class="num">Adults</th><th>Status</th></tr></thead>
+              <tbody id="quail-batches"></tbody>
+            </table>
+          </div>
+
+          <h3 class="sub">Bird lifetime log</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Bird</th><th>Batch</th><th>Sex</th><th>Age at end</th><th>Outcome</th></tr></thead>
+              <tbody id="quail-birds"></tbody>
+            </table>
+          </div>
+          <p class="note">Records come from my notes. Dates and ages marked — are still being filled in. Batch 1 chicks were not tracked one by one.</p>
+        </div>
+
         <div class="essay">
           <h3>Button Quail Essay</h3>
 
@@ -430,6 +464,68 @@
       c.addEventListener("click", () => { active[c.dataset.group] = c.dataset.filter; applyFilters(); }));
     applyFilters();
     showTab();
+
+    // Quail records: data lives in quail-data.json
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function show(v) { return v === null || v === undefined || v === "" ? "—" : esc(v); }
+    function fmtDate(d, approx) {
+      if (!d) return "—";
+      const t = new Date(d + "T00:00:00");
+      const s = t.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      return (approx ? "~" : "") + s;
+    }
+    function statCard(num, label) {
+      return '<div class="stat"><div class="num">' + num + '</div><div class="label">' + label + '</div></div>';
+    }
+    fetch("quail-data.json", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(data => {
+        const batches = data.batches || [];
+        const birds = data.birds || [];
+        const counted = batches.filter(b => b.eggs_set != null && b.hatched != null);
+        const eggs = counted.reduce((s, b) => s + b.eggs_set, 0);
+        const hatched = counted.reduce((s, b) => s + b.hatched, 0);
+        const adults = batches.reduce((s, b) => s + (b.reached_adult || 0), 0);
+        const rate = eggs ? Math.round(hatched / eggs * 100) + "%" : "—";
+
+        document.getElementById("quail-updated").textContent =
+          "Last updated " + fmtDate(data.updated) + ".";
+        document.getElementById("quail-stats").innerHTML =
+          statCard(batches.length, "Hatching batches") +
+          statCard(eggs, "Eggs incubated (counted batches)") +
+          statCard(rate, "Overall hatch rate") +
+          statCard(adults, "Birds raised to adulthood");
+
+        document.getElementById("quail-batches").innerHTML = batches.map(b => {
+          const r = (b.eggs_set && b.hatched != null) ? Math.round(b.hatched / b.eggs_set * 100) : null;
+          const rateCell = r === null ? "—" :
+            '<span class="rate">' + r + '%<span class="bar"><span style="width:' + r + '%"></span></span></span>';
+          return "<tr title=\"" + esc(b.notes || "") + "\">" +
+            "<td>" + show(b.id) + "</td>" +
+            "<td>" + show(b.species) + "</td>" +
+            "<td>" + fmtDate(b.hatch_date, b.hatch_date_approx) + "</td>" +
+            '<td class="num">' + show(b.eggs_set) + "</td>" +
+            '<td class="num">' + show(b.hatched) + "</td>" +
+            '<td class="num">' + rateCell + "</td>" +
+            '<td class="num">' + show(b.reached_adult) + "</td>" +
+            '<td><span class="status ' + esc(b.status) + '">' + show(b.status) + "</span></td>" +
+            "</tr>";
+        }).join("");
+
+        document.getElementById("quail-birds").innerHTML = birds.map(q =>
+          "<tr>" +
+            "<td>" + show(q.id) + "</td>" +
+            "<td>" + show(q.batch) + "</td>" +
+            "<td>" + show(q.sex) + "</td>" +
+            "<td>" + show(q.age_at_end) + "</td>" +
+            "<td>" + (q.outcome === "alive" ? "Alive" : "Died: " + show(q.cause)) + "</td>" +
+          "</tr>").join("");
+      })
+      .catch(() => {
+        document.getElementById("quail-updated").textContent = "Records could not be loaded right now.";
+      });
   </script>
 </body>
 </html>

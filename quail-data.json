@@ -1,0 +1,61 @@
+{
+  "updated": "2026-12-12",
+  "batches": [
+    {
+      "id": "B1",
+      "species": "Coturnix",
+      "hatch_date": null,
+      "hatch_date_approx": false,
+      "eggs_set": 12,
+      "hatched": 6,
+      "reached_adult": 0,
+      "status": "ended",
+      "notes": "First try. Incubated 18 days. All chicks died in the brooder within the first weeks."
+    },
+    {
+      "id": "B2",
+      "species": "Coturnix",
+      "hatch_date": null,
+      "hatch_date_approx": false,
+      "eggs_set": 12,
+      "hatched": 7,
+      "reached_adult": 4,
+      "status": "ended",
+      "notes": "1 male, 3 females reached adulthood and laid fertile eggs before summer 2026."
+    },
+    {
+      "id": "B3",
+      "species": "Button quail",
+      "hatch_date": "2026-10-04",
+      "hatch_date_approx": true,
+      "eggs_set": 12,
+      "hatched": 3,
+      "reached_adult": 0,
+      "status": "ended",
+      "notes": "Low hatch rate. Last chick lived about 1.5 weeks."
+    },
+    {
+      "id": "B4",
+      "species": "Button quail",
+      "hatch_date": "2026-11-10",
+      "hatch_date_approx": false,
+      "eggs_set": null,
+      "hatched": null,
+      "reached_adult": null,
+      "status": "ongoing",
+      "notes": "In progress. Counts to be added."
+    }
+  ],
+  "birds": [
+    { "id": "B2-1", "batch": "B2", "sex": null, "end_date": null, "age_at_end": "Early chick", "outcome": "died", "cause": "Wry neck" },
+    { "id": "B2-2", "batch": "B2", "sex": null, "end_date": null, "age_at_end": "Chick", "outcome": "died", "cause": "Low ventilation (left outside)" },
+    { "id": "B2-3", "batch": "B2", "sex": null, "end_date": null, "age_at_end": "Chick", "outcome": "died", "cause": "Low ventilation (left outside)" },
+    { "id": "B2-4", "batch": "B2", "sex": "M", "end_date": null, "age_at_end": "Adult", "outcome": "died", "cause": "Escaped, found dead" },
+    { "id": "B2-5", "batch": "B2", "sex": "F", "end_date": null, "age_at_end": "Adult", "outcome": "died", "cause": "Cold weather" },
+    { "id": "B2-6", "batch": "B2", "sex": "F", "end_date": null, "age_at_end": "Adult", "outcome": "died", "cause": "Cold weather" },
+    { "id": "B2-7", "batch": "B2", "sex": "F", "end_date": null, "age_at_end": "Adult", "outcome": "died", "cause": "Cold weather" },
+    { "id": "B3-1", "batch": "B3", "sex": null, "end_date": null, "age_at_end": "Chick", "outcome": "died", "cause": "Pasty butt" },
+    { "id": "B3-2", "batch": "B3", "sex": null, "end_date": null, "age_at_end": "Chick", "outcome": "died", "cause": "Crushed in a gap in the enclosure" },
+    { "id": "B3-3", "batch": "B3", "sex": null, "end_date": null, "age_at_end": "~1.5 weeks", "outcome": "died", "cause": "Last chick, alone" }
+  ]
+}
