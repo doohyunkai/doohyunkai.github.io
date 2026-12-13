@@ -145,6 +145,31 @@
     tr.hidden { display: none; }
     .note { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
 
+    /* Quail tab: wider than the rest of the site so data and essay sit side by side */
+    #quail.tab {
+      --qw: min(1240px, calc(100vw - 64px));
+      width: var(--qw);
+      margin-left: calc((100% - var(--qw)) / 2);
+    }
+    .quail-grid {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 36px; align-items: start;
+      margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);
+    }
+    .quail-grid .records, .quail-grid .essay { margin-top: 0; padding-top: 0; border-top: none; }
+    .quail-grid .essay { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; padding-right: 6px; }
+    .quail-grid .records h3.sub:first-of-type { margin-top: 24px; }
+    .records .stats { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+    .records .stat { padding: 12px 14px; }
+    .records .stat .num { font-size: 1.4rem; }
+    .records th, .records td { padding: 9px 9px; }
+    .records table { font-size: 0.88rem; }
+    .records td { white-space: nowrap; }
+    .records .rate .bar { width: 40px; }
+    @media (max-width: 1000px) {
+      .quail-grid { grid-template-columns: 1fr; }
+      .quail-grid .essay { position: static; max-height: none; overflow: visible; padding-top: 24px; border-top: 1px solid var(--line); }
+    }
     .records { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
     .records h3 { margin-bottom: 6px; }
     .records .stats { margin-top: 18px; margin-bottom: 8px; }
@@ -306,6 +331,7 @@
         <!-- EDIT: describe the project in your own words -->
         <p>Raising and caring for quail (Coturnix and button quail): what I've learned about their habitat, feeding and day-to-day behavior.</p>
 
+        <div class="quail-grid">
         <div class="records" id="quail-records">
           <h3>Hatch &amp; Lifetime Records</h3>
           <p class="note" id="quail-updated">Loading records…</p>
@@ -315,7 +341,7 @@
           <h3 class="sub">Hatching batches</h3>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Batch</th><th>Species</th><th>Hatched on</th><th class="num">Eggs</th><th class="num">Hatched</th><th class="num">Hatch rate</th><th class="num">Adults</th><th>Status</th></tr></thead>
+              <thead><tr><th>Batch</th><th>Species</th><th>Hatched on</th><th class="num">Hatched / eggs</th><th class="num">Hatch rate</th><th class="num">Adults</th><th>Status</th></tr></thead>
               <tbody id="quail-batches"></tbody>
             </table>
           </div>
@@ -342,6 +368,7 @@
           <p>As I raised the remaining 6 they grew so fast. Traited with feathers by week two, growing faster than ever. And as they grew into the tote, another disaster happened. Two of them died because I left them outside and they died of low ventilation. I was determined to raise the other 4 well. After week 3 they didn’t even need a brooder, their feathers could outdo the cold and the heat. I gave them a bigger waterer and food and also gave them a wood shaving flooring with pine. But one occurring issue I found was that they spilled a lot of their food and were picky eaters. But I dealt with that by placing a wood bar below the waterer so the wood would absorb it and not the shavings. By the time I left for summer camp they layed their first eggs. I learned a week before there was one male and 3 females, a perfect ratio. I also realized when I came back from camp they were fertilized, as the male was climbing on the girls backs to mate with them.</p>
 
           <p>I collected a lot of eggs but unfortunately recently they died because of the cold. I prepared them for summer but not for winter and didn’t last long since I haven’t fed them for 2 days. The male escaped to and was found dead in a random corner. I was shocked on that day and didn’t know what to do. But I wanted to keep going and had button quails the same time they were there and that led me to not care for them. And yet as a curse the young button quails died too, three of them out of 12, a horrible hatch rate and died because of pasty butt, accidently smushed by the holes in which it couldn’t escape and died smushed, and the last one, although it went through a week and a half it also died of lonliness.</p>
+        </div>
         </div>
       </div>
     </section>
@@ -506,8 +533,7 @@
             "<td>" + show(b.id) + "</td>" +
             "<td>" + show(b.species) + "</td>" +
             "<td>" + fmtDate(b.hatch_date, b.hatch_date_approx) + "</td>" +
-            '<td class="num">' + show(b.eggs_set) + "</td>" +
-            '<td class="num">' + show(b.hatched) + "</td>" +
+            '<td class="num">' + (b.hatched == null || b.eggs_set == null ? "—" : esc(b.hatched) + " / " + esc(b.eggs_set)) + "</td>" +
             '<td class="num">' + rateCell + "</td>" +
             '<td class="num">' + show(b.reached_adult) + "</td>" +
             '<td><span class="status ' + esc(b.status) + '">' + show(b.status) + "</span></td>" +
